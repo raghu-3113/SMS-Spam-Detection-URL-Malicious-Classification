@@ -25,7 +25,15 @@ This industry-guided **B.Tech project at Sai Spurthi Institute of Technology** e
 
 ## Application screenshots
 
-The [previous release](https://github.com/raghu-3113/SMS-Spam-Detection-URL-Malicious-Classification/tree/6fbe80b23f834189ba3d6c7fb17a1317914af517/docs/screenshots) documents the original interface running with the recovered models. These historical predictions came from a separate legacy environment.
+![SignalCheck landing page](docs/screenshots/home.png)
+
+| Signed-in workspace | Hindi SMS example |
+| --- | --- |
+| [![Workspace with both checks and research tools](docs/screenshots/overview.png)](docs/screenshots/overview.png) | [![Hindi example in the SMS form](docs/screenshots/sms.png)](docs/screenshots/sms.png) |
+
+[Open the mobile URL checker screenshot](docs/screenshots/url.png)
+
+These captures come from a running Django test server in Chrome. They show example inputs before submission. The [previous release](https://github.com/raghu-3113/SMS-Spam-Detection-URL-Malicious-Classification/tree/6fbe80b23f834189ba3d6c7fb17a1317914af517/docs/screenshots) documents the original interface running with the recovered models. The historical `english.png` and `dashboard.png` captures came from that separate legacy environment.
 
 ## Local setup
 
@@ -225,6 +233,15 @@ python -B manage.py check
 python -B manage.py test
 ```
 
+For the optional browser test, install Google Chrome and run the following commands in the same environment.
+
+```sh
+python -m pip install playwright==1.56.0
+python -B manage.py test scripts.check_ui
+```
+
+The [browser checks](scripts/check_ui.py) create a temporary database, sign in, test both forms without model files, filter the dataset and sign out. They check for page overflow at 320, 390 and 1,360 pixels and save screenshots in `shots/`. GitHub Actions installs Noto fonts for Hindi and publishes the captures as a short-lived artifact.
+
 The [tests](Spamapp/tests.py) cover session protection, CSRF, form validation, split integrity, preprocessing, model loading and dashboard labels. They use test doubles for the encoder and classifiers. The application can be checked without training models or contacting external services.
 
 The legacy environment uses Python 3.7 and Django 2.1.7. Both are out of support. PyPI has withdrawn the pinned `safetensors` release and lists security advisories for several legacy packages. Treat the original dependency file as a historical record. Never reuse secrets from the historical code or bytecode. Future work should recover the original training splits and URL label definitions, investigate the false positives and establish a supported inference environment before any public service.
@@ -238,7 +255,7 @@ The legacy environment uses Python 3.7 and Django 2.1.7. Both are out of support
 ├── evaluation/                  Derived URL benchmark
 ├── Spam/                        Django settings, routing and WSGI
 ├── Spamapp/
-│   ├── static/                  Styles, background and banner
+│   ├── static/                  Styles, form controls and local illustration
 │   ├── templates/               HTML pages, menu and report tables
 │   ├── benchmark.py             External sample builder and reader
 │   ├── evaluation.py            Offline fit, evaluation and reports

@@ -18,7 +18,7 @@
       </a>
       {% if user.is_authenticated %}
         {% include "menu.html" with route=request.resolver_match.url_name %}
-      {% else %}
+      {% elif request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'home' %}
         <a class="secondary" href="{% url 'UserLogin' %}">Sign in {% include "icon.html" with name="arrow" %}</a>
       {% endif %}
     </div>
