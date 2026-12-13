@@ -22,3 +22,28 @@ jobs:
           export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(55))')"
           python manage.py check
           python manage.py test
+      - name: Exercise desktop and mobile layouts
+        run: |
+          python -m pip install playwright
+          sudo apt-get update -q
+          sudo apt-get install -y fonts-noto-core
+          export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(55))')"
+          export DJANGO_DEBUG=1
+          python manage.py migrate --noinput
+          python manage.py runserver 127.0.0.1:8173 --noreload > "$RUNNER_TEMP/test-server.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:8173/ > /dev/null
+          python scripts/check_ui.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/*.png
+          if-no-files-found: error
+      - name: Export the four public README images
+        if: github.ref == 'refs/heads/refresh-interface' && github.event_name == 'push'
+        run: |
+          for name in home overview sms url; do
+            echo "SCREENSHOT-$name"
+            base64 -w 5000 "shots/$name.png"
+            echo "END-$name"
+          done
