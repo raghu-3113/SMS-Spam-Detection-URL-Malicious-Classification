@@ -381,3 +381,21 @@ img.right {
 .flower {
 	padding-left: 80px;
 }
+
+#menu a, #menu button {
+    font-size: 16px;
+}
+
+#menu form {
+    display: inline;
+}
+
+#menu button {
+    float: left;
+    padding: 18px 30px 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    color: white;
+    cursor: pointer;
+}

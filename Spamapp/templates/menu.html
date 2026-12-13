@@ -1,0 +1,14 @@
+<div id="menu">
+    <ul id="main">
+        <li><a href="{% url 'LoadDataset' %}">View Dataset</a></li>
+        <li><a href="{% url 'TrainModels' %}">Evaluation Results</a></li>
+        <li><a href="{% url 'SMSPredict' %}">SMS Spam Detection</a></li>
+        <li><a href="{% url 'URLPredict' %}">URL Classification</a></li>
+        <li>
+            <form method="post" action="{% url 'Logout' %}">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+        </li>
+    </ul>
+</div>

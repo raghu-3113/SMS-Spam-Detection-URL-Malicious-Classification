@@ -1,0 +1,25 @@
+{% load l10n %}
+<section>
+    <h4>{{ report.name }} ({{ report.count }} examples)</h4>
+    <table>
+        <tbody>
+        {% for metric, value in report.metrics %}
+            <tr>
+                <th scope="row">{{ metric }}</th>
+                <td><progress max="100" value="{{ value|unlocalize }}" aria-label="{{ metric }}"></progress></td>
+                <td>{{ value }}%</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <table border="1">
+        <caption>Confusion matrix</caption>
+        <thead>
+            <tr><th>Actual class</th><th>Predicted {{ negative }}</th><th>Predicted {{ positive }}</th></tr>
+        </thead>
+        <tbody>
+            <tr><th>{{ negative }}</th><td>{{ report.matrix.0.0 }}</td><td>{{ report.matrix.0.1 }}</td></tr>
+            <tr><th>{{ positive }}</th><td>{{ report.matrix.1.0 }}</td><td>{{ report.matrix.1.1 }}</td></tr>
+        </tbody>
+    </table>
+</section>

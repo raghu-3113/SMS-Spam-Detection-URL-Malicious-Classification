@@ -19,51 +19,62 @@ body {
 		<h1><span><center><font size="5" color="white"><br/>SMS Spam Detection & URL Malicious Classification</font>
 
 </center></span></h1>
-		
+
 	</div>
-	<div id="menu">
-		<ul id="main">
-			<li class="current_page_item"><a href="{% url 'LoadDataset' %}"><font size="3" color="white">Load & Process Dataset</a></li><td></td>
-			<li><a href="{% url 'TrainModels' %}"><font size="3" color="white">Train MBERT Algorithm</a></li><td></td>
-			<li><a href="{% url 'SMSPredict' %}"><font size="3" color="white">SMS Spam Detection</a></li><td></td>
-			<li><a href="{% url 'URLPredict' %}"><font size="3" color="white">URL Classification</a></li><td></td>
-			<li><a href="{% url 'index' %}"><font size="3" color="white">Logout</a></li><td></td>
-			<td></td>		
-     
-		</ul>
-		
-	</div>
-	
+    {% include "menu.html" %}
+
 </div>
 <div id="wrapper">
 	<!-- start page -->
 	<div id="page">
-		
+
 		<!-- start content -->
-		<div id="content">
+		<div id="content" style="font-size: 16px">
 			<div class="flower"><img src="{% static 'images/tra.jpg' %}" alt="" width="800" height="200" /></center></div>
 			<br/><br/>
 
-			<center><font face="verdana" color="black">{{ data|safe }}</center></font><br/>
-		<img src="data:image/png;base64, {{ img }}" alt="" />
-	
-		<center>
-		
-			<table align="center">
-			<tr>
-			<h3>
-			</p></h3>
-			</table>
-			</center><br /><div class="post">
-				
+
+            {% if rows %}
+                <h2>SMS dataset</h2>
+                <p>{{ rows|length }} source rows. After cleaning and grouping, {{ train_size }} training
+                   pairs and {{ test_size }} holdout pairs remain.</p>
+                <table border="1" width="100%">
+                    <thead><tr><th>Label</th><th>English</th><th>Hindi</th></tr></thead>
+                    <tbody>
+                    {% for row in rows %}
+                        <tr><td>{{ row.labels }}</td><td>{{ row.text }}</td><td>{{ row.text_hi }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% elif dashboard %}
+                <h2>Offline evaluation results</h2>
+                <p>Saved reports only. This page does not train classifiers.</p>
+                <h3>SMS holdout</h3>
+                {% for report in sms_reports %}
+                    {% include "report.html" with negative="Ham" positive="Spam" %}
+                {% empty %}
+                    <p>No matching English or Hindi SMS report is available.</p>
+                {% endfor %}
+                <h3>URL classification</h3>
+                {% for report in url_reports %}
+                    {% include "report.html" with negative="Legitimate" positive="Phishing" %}
+                {% empty %}
+                    <p>No matching URL report is available.</p>
+                {% endfor %}
+            {% else %}
+                <h2>Welcome, {{ user.get_username }}</h2>
+                <p>Explore the dataset or view evaluation reports. Predictions need configured local models.</p>
+            {% endif %}
+            <br /><div class="post">
+
 				<div class="entry">
-					
+
 				</div>
 			</div>
 		</div>
 		<!-- end content -->
 		<!-- start sidebars -->
-		
+
 		<!-- end sidebars -->
 		<div style="clear: both;">&nbsp;</div>
 	</div>
@@ -71,5 +82,3 @@ body {
 </div>
 </body>
 </html>
-
-
