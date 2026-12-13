@@ -181,7 +181,8 @@ class ApplicationTests(TestCase):
         login_url = reverse("UserLoginAction")
         credentials = {"t1": self.user.username, "t2": self.password}
         self.assertEqual(client.post(login_url, credentials).status_code, 403)
-        client.get(reverse("UserLogin"))
+        login_page = client.get(reverse("UserLogin"))
+        self.assertContains(login_page, '<meta name="referrer" content="same-origin">')
         credentials["csrfmiddlewaretoken"] = client.cookies["csrftoken"].value
         response = client.post(login_url, credentials, follow=True)
         self.assertContains(response, "Welcome, reviewer")
