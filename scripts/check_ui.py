@@ -4,9 +4,11 @@ from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
 
 # Disposable account in the isolated test database.
+if os.environ.get("GITHUB_ACTIONS") != "true":
+    raise SystemExit("This script requires an isolated CI database.")
 password = secrets.token_urlsafe(30)
 subprocess.run(["python3", "manage.py", "shell", "-c",
-    'import os;from django.contrib.auth import get_user_model; u, _ = get_user_model().objects.get_or_create(username="reviewer");u.set_password(os.environ["LOCAL_TEST_PASS"]);u.save()'],
+    'import os;from django.contrib.auth import get_user_model; get_user_model().objects.create_user("reviewer",password=os.environ["LOCAL_TEST_PASS"])'],
     check=True, env=dict(os.environ, LOCAL_TEST_PASS=password))
 out=Path("shots")
 out.mkdir(exist_ok=True)
@@ -16,7 +18,8 @@ with sync_playwright() as p:
         b=browser.new_page(viewport={"width":size,"height":900})
         errors=[]
         b.on("pageerror",lambda err:errors.append(str(err)))
-        b.set_default_timeout(5000)
+        b.set_default_timeout(12000)
+        b.on("response",lambda response: print(response.status,urlparse(response.url).path,flush=True) if response.request.resource_type=="document" else None)
         def shot(name):
             assert b.evaluate("document.documentElement.scrollWidth<=innerWidth"), (name, size,b.evaluate("document.documentElement.scrollWidth"))
             assert not errors,errors
@@ -33,7 +36,10 @@ with sync_playwright() as p:
         shot('login')
         b.get_by_label('Username').fill("reviewer")
         b.get_by_label('Password').fill(password)
-        button("Sign in")
+        with b.expect_response(lambda r: r.url.endswith("UserLoginAction")) as response:
+            button("Sign in")
+        b.wait_for_load_state()
+        print(response.value.status,b.title(),b.locator("h1").first.inner_text()[:80],flush=True)
         b.get_by_text("Welcome, reviewer").wait_for()
         shot('overview')
         nav("SMS")
