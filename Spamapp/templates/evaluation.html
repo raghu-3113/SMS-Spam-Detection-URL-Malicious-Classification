@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block content %}
+<p class="kicker">Research</p>
+<h1>Evaluation</h1>
+<p class="lead">Only saved reports matching the configured classifier and dataset are shown. Training runs offline.</p>
+<h2 class="section">SMS holdout</h2>
+<div class="grid">
+  {% for report in sms_reports %}
+    {% include "report.html" with negative="Ham" positive="Spam" %}
+  {% empty %}
+    <div class="card feature">
+      <span class="tile">{% include "icon.html" with name="sms" %}</span>
+      <div><h3>No matching English or Hindi SMS report is available.</h3><p>Generate a report using the offline SMS evaluation command.</p></div>
+    </div>
+  {% endfor %}
+</div>
+<h2 class="section">URL classification</h2>
+{% for report in url_reports %}
+  {% include "report.html" with negative="Legitimate" positive="Phishing" %}
+{% empty %}
+  <div class="card feature">
+    <span class="tile mint">{% include "icon.html" with name="url" %}</span>
+    <div><h3>No matching URL report is available.</h3><p>Run the offline benchmark with a trusted URL classifier.</p></div>
+  </div>
+{% endfor %}
+{% endblock %}

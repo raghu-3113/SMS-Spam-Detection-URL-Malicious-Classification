@@ -1,5 +1,7 @@
 # SMS Spam Detection & Malicious URL Classification
 
+**SignalCheck** is a Django workspace for reviewing English and Hindi text messages, inspecting links without visiting them and exploring the data behind the classifiers.
+
 **Multilingual BERT for English and Hindi SMS · 85 structural features for URLs**
 
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-29577E?style=flat&logo=python&logoColor=white)
@@ -23,15 +25,15 @@ This industry-guided **B.Tech project at Sai Spurthi Institute of Technology** e
 
 ## Application screenshots
 
-These captures show the Django application running locally with the recovered classifiers. Select an image to see it at full size.
+![SignalCheck landing page](docs/screenshots/home.png)
 
-| Hindi SMS input | English SMS result |
+| Signed-in workspace | Hindi SMS example |
 | --- | --- |
-| [![SMS form with Hindi selected and a library meeting message](docs/screenshots/sms.png)](docs/screenshots/sms.png) | [![English SMS form showing the HAM prediction](docs/screenshots/english.png)](docs/screenshots/english.png) |
-| The user selects Hindi and enters “कल पुस्तकालय में मिलते हैं।” | The model returned `HAM` for “Meet at the library tomorrow”. |
-| **URL result** | **Evaluation dashboard** |
-| [![URL form showing the Malicious Link prediction](docs/screenshots/url.png)](docs/screenshots/url.png) | [![Dashboard showing 45.8% URL accuracy, the confusion matrix and an unavailable SMS report](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) |
-| The model flagged a reserved test address as `Malicious Link` without visiting it. | The dashboard shows the 1,000-example URL benchmark separately from the unavailable SMS holdout report. |
+| [![Workspace with both checks and research tools](docs/screenshots/overview.png)](docs/screenshots/overview.png) | [![Hindi example in the SMS form](docs/screenshots/sms.png)](docs/screenshots/sms.png) |
+
+[Open the mobile URL checker screenshot](docs/screenshots/url.png)
+
+These captures come from a running Django test server in Chrome. They show example inputs before submission. The [previous release](https://github.com/raghu-3113/SMS-Spam-Detection-URL-Malicious-Classification/tree/6fbe80b23f834189ba3d6c7fb17a1317914af517/docs/screenshots) documents the original interface running with the recovered models. The historical `english.png` and `dashboard.png` captures came from that separate legacy environment.
 
 ## Local setup
 
@@ -42,7 +44,7 @@ git clone https://github.com/raghu-3113/SMS-Spam-Detection-URL-Malicious-Classif
 cd SMS-Spam-Detection-URL-Malicious-Classification
 python3.12 -m venv ../sms-url-venv
 . ../sms-url-venv/bin/activate
-python -m pip install Django==5.2.20 numpy==2.3.5 scipy==1.17.0 scikit-learn==1.8.0
+python -m pip install -r requirements-web.txt
 export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(55))')"
 export DJANGO_DEBUG=1
 python -B manage.py migrate
@@ -50,10 +52,13 @@ python -B manage.py createsuperuser
 python -B manage.py runserver 127.0.0.1:8000 --noreload
 ```
 
-1. Open `http://127.0.0.1:8000/index.html`. Choose **User Login Here** and sign in with the account you created. A regular active Django user also works.
-2. **View Dataset** shows the source rows and the split counts. **Evaluation Results** reads saved reports. An unavailable report has its own status message.
-3. **SMS Spam Detection** accepts a message and an explicit language choice. **URL Classification** accepts an HTTP or HTTPS URL. Neither form contacts the destination or saves a prediction history.
-4. **Logout** closes the session. All subsequent visits to protected pages require login.
+1. Open `http://127.0.0.1:8000/`. Choose **Sign in** and use the Django account you created.
+2. **SMS** and **URL** open the two checkers. Select the language before using an SMS example. **Clear** empties the field. The forms also work without JavaScript.
+3. **Dataset** shows 25 bilingual messages per page. Select Ham or Spam to filter the source rows. Training and holdout counts refer to all cleaned pairs.
+4. **Evaluation** reads saved reports and explains missing results. It never trains on a web request.
+5. **Sign out** ends the session.
+
+No prediction history is stored. Inputs are sent to the local Django server for classification. Leave out sensitive messages, credentials and private links. If you have no trusted model files, the forms will report that prediction is unavailable. You can still explore the dataset and test validation.
 
 Keep debug mode local. [Settings](Spam/settings.py) default to debug off, loopback hosts and a required secret. Keep a stable random secret outside Git to preserve sessions between restarts. Set `DJANGO_HTTPS=1` only behind working HTTPS to redirect HTTP and require secure cookies. Enable `DJANGO_HSTS_SECONDS` only after verifying permanent HTTPS support. Its default is zero. The separate `DJANGO_HSTS_SUBDOMAINS` and `DJANGO_HSTS_PRELOAD` flags default off. Leave them off for local use. The original [dependency snapshot](installed_requirements.txt) remains unchanged.
 
@@ -87,7 +92,7 @@ POST forms require Django CSRF tokens. Invalid prediction input returns HTTP 400
 
 | Route | Purpose |
 | --- | --- |
-| GET `/index.html` | Public home page |
+| GET `/` or `/index.html` | Public home page |
 | GET `/UserLogin.html` | Login form or signed-in menu |
 | POST `/UserLoginAction` | `t1` username and `t2` password |
 | POST `/Logout` | End the current session |
@@ -133,7 +138,7 @@ Both paths use Sentence Transformers to encode text into finite numeric vectors.
 
 Python's `urlsplit` separates the URL components. The [feature function](Spamapp/features.py) measures five strings — the full URL, network location, path, query and fragment. For each, it computes length and 16 character counts. This gives **5 × 17 = 85 features** in the original order. It then applies L2 normalization. The scheme contributes through the full URL.
 
-The [URL screenshot](docs/screenshots/url.png) uses `https://example.invalid/a?x=1#top`. This string has 33 characters, three slashes and one dot. The classifier sees only structural measurements. It cannot inspect redirects or page content. A `Normal Link` result is no guarantee of safety.
+The archived URL example uses `https://example.invalid/a?x=1#top`. This string has 33 characters, three slashes and one dot. The classifier sees only structural measurements. It cannot inspect redirects or page content. A `Normal Link` result is no guarantee of safety.
 
 ## Datasets and evaluation
 
@@ -228,6 +233,15 @@ python -B manage.py check
 python -B manage.py test
 ```
 
+For the optional browser test, install Google Chrome and run the following commands in the same environment.
+
+```sh
+python -m pip install playwright==1.56.0
+python -B manage.py test scripts.check_ui
+```
+
+The [browser checks](scripts/check_ui.py) create a temporary database, sign in, test both forms without model files, filter the dataset and sign out. They check for page overflow at 320, 390 and 1,360 pixels and save screenshots in `shots/`. GitHub Actions installs Noto fonts for Hindi and publishes the captures as a short-lived artifact.
+
 The [tests](Spamapp/tests.py) cover session protection, CSRF, form validation, split integrity, preprocessing, model loading and dashboard labels. They use test doubles for the encoder and classifiers. The application can be checked without training models or contacting external services.
 
 The legacy environment uses Python 3.7 and Django 2.1.7. Both are out of support. PyPI has withdrawn the pinned `safetensors` release and lists security advisories for several legacy packages. Treat the original dependency file as a historical record. Never reuse secrets from the historical code or bytecode. Future work should recover the original training splits and URL label definitions, investigate the false positives and establish a supported inference environment before any public service.
@@ -241,7 +255,7 @@ The legacy environment uses Python 3.7 and Django 2.1.7. Both are out of support
 ├── evaluation/                  Derived URL benchmark
 ├── Spam/                        Django settings, routing and WSGI
 ├── Spamapp/
-│   ├── static/                  Styles, background and banner
+│   ├── static/                  Styles, form controls and local illustration
 │   ├── templates/               HTML pages, menu and report tables
 │   ├── benchmark.py             External sample builder and reader
 │   ├── evaluation.py            Offline fit, evaluation and reports
@@ -251,6 +265,7 @@ The legacy environment uses Python 3.7 and Django 2.1.7. Both are out of support
 │   ├── urls.py                  Application routes
 │   ├── verify_artifacts.py      Non-executing backup checks
 │   └── views.py                 Authenticated web workflows
+├── requirements-web.txt        Web interface and tests on Python 3.12
 ├── installed_requirements.txt   Historic environment snapshot
 ├── manage.py                    Django command line
 ├── test.py                      SMS experiment commands

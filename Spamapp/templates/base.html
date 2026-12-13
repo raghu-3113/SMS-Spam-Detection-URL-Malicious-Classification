@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>{% block title %}SMS and URL classification{% endblock %} · SignalCheck</title>
+  <link rel="stylesheet" href="{% static 'default.css' %}">
+  <script defer src="{% static 'checker.js' %}"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="{% url 'index' %}">
+        {% include "icon.html" with name="shield" %}SignalCheck
+      </a>
+      {% if user.is_authenticated %}
+        {% include "menu.html" with route=request.resolver_match.url_name %}
+      {% elif request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'home' %}
+        <a class="secondary" href="{% url 'UserLogin' %}">Sign in {% include "icon.html" with name="arrow" %}</a>
+      {% endif %}
+    </div>
+  </header>
+  <main id="main" class="wrap">{% block content %}{% endblock %}</main>
+  <footer class="wrap">
+    <span>SignalCheck · Academic project</span>
+    <span>Model results need human review.</span>
+  </footer>
+</body>
+</html>

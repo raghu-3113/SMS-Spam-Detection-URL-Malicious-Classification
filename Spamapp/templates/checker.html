@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="kicker">Classification</p>
+<h1>{% block heading %}{% endblock %}</h1>
+<p class="lead">{% block intro %}{% endblock %}</p>
+<div class="checker">
+  <section class="card editor">
+    {% if prediction %}
+      <div class="notice {% if flagged %}warn{% endif %}" role="status">
+        <strong>Prediction: {{ prediction }}</strong>
+        {% if flagged %}Review the source before taking any action.{% else %}This result cannot guarantee safety.{% endif %}
+      </div>
+    {% elif data %}
+      <p class="notice warn" role="alert">{{ data }}</p>
+    {% endif %}
+    <form method="post" action="{% block endpoint %}{% endblock %}" autocomplete="off" data-check>
+      {% csrf_token %}
+      {% block fields %}{% endblock %}
+      <div class="tools">
+        <button type="button" data-example hidden>Use example</button>
+        <button type="button" data-clear hidden>Clear</button>
+        <span id="counter" hidden></span>
+      </div>
+      <button class="primary" type="submit">{% block submit %}{% endblock %} {% include "icon.html" with name="arrow" %}</button>
+    </form>
+  </section>
+  <aside class="card guide">
+    {% block guide %}{% endblock %}
+    <hr>
+    <h3>{% include "icon.html" with name="lock" %} Local processing</h3>
+    <p>The app keeps no prediction history. Leave out personal details, passwords and tokens.</p>
+    <a class="go" href="{% url 'TrainModels' %}">View evaluation {% include "icon.html" with name="arrow" %}</a>
+  </aside>
+</div>
+{% endblock %}

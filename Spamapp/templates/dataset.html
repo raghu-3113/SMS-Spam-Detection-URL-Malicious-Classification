@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}SMS dataset{% endblock %}
+{% block content %}
+<p class="kicker">Research</p>
+<h1>SMS dataset</h1>
+<p class="lead">Training and holdout counts reflect the pairs left after cleaning and grouping duplicate translations.</p>
+<dl class="metrics">
+  <div><dt>Source messages</dt><dd>{{ total }}</dd></div>
+  <div><dt>Training pairs</dt><dd>{{ train_size }}</dd></div>
+  <div><dt>Holdout pairs</dt><dd>{{ test_size }}</dd></div>
+</dl>
+<section class="card dataset">
+  <div class="subbar">
+    <nav aria-label="Filter messages">
+      <a href="{% url 'LoadDataset' %}" {% if not label %}aria-current="page"{% endif %}>All</a>
+      <a href="?label=ham" {% if label == "ham" %}aria-current="page"{% endif %}>Ham</a>
+      <a href="?label=spam" {% if label == "spam" %}aria-current="page"{% endif %}>Spam</a>
+    </nav>
+    <span>{{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
+  </div>
+  <table class="messages" aria-label="Source messages by language">
+    <thead><tr><th scope="col">Label</th><th scope="col">English</th><th scope="col">Hindi</th></tr></thead>
+    <tbody>
+      {% for row in page %}
+        <tr>
+          <td><span class="badge {{ row.labels|lower }}">{{ row.labels|upper }}</span></td>
+          <td>{{ row.text }}</td>
+          <td lang="hi">{{ row.text_hi }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No messages match this filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <nav class="pages" aria-label="Dataset pages">
+    {% if page.has_previous %}<a class="secondary" href="?label={{ label }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="secondary" href="?label={{ label }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+  </nav>
+</section>
+{% endblock %}

@@ -1,6 +1,6 @@
 {% load l10n %}
-<section>
-    <h4>{{ report.name }} ({{ report.count }} examples)</h4>
+<section class="card report">
+    <h3>{{ report.name }} ({{ report.count }} examples)</h3>
     <table>
         <tbody>
         {% for metric, value in report.metrics %}
@@ -12,7 +12,7 @@
         {% endfor %}
         </tbody>
     </table>
-    <table border="1">
+    <table class="matrix">
         <caption>Confusion matrix</caption>
         <thead>
             <tr><th>Actual class</th><th>Predicted {{ negative }}</th><th>Predicted {{ positive }}</th></tr>

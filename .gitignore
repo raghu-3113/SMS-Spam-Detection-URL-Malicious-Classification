@@ -10,3 +10,4 @@ xgb.txt
 .venv/
 __pycache__/
 *.py[cod]
+shots/

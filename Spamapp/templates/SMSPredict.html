@@ -1,90 +1,23 @@
-{% load static %}
-<html>
-<head>
-<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-<title>SMS Spam Detection</title>
-<meta name="keywords" content="" />
-<meta name="Premium Series" content="" />
-<link href="{% static 'default.css' %}" rel="stylesheet" type="text/css" media="screen" />
-<script language="javascript">
-
-	function validate(formObj)
-	{
-	if(formObj.t1.value.length==0)
-	{
-	alert("Enter an SMS message");
-	formObj.t1.focus();
-	return false;
-	}
-
-
-	return true;
-	}
-	</script>
-	<style>
-body {
-  background-image: url("{% static 'images/back.jpg' %}");
-}
-</style>
-</head>
-<body>
-<!-- start header -->
-<div id="header">
-	<div id="logo">
-		<h1><span><center><font size="5" color="white"><br/>SMS Spam Detection & URL Malicious Classification</font>
-
-</center></span></h1>
-
-	</div>
-    {% include "menu.html" %}
-
-</div>
-
-<div id="wrapper">
-	<!-- start page -->
-	<div id="page">
-
-		 <form name="f1" method="post" action="{% url 'SMSPredictAction' %}" OnSubmit="return validate(this)">
-	{% csrf_token %}
-		<!-- start content -->
-		<div id="content">
-		<div class="flower"><img src="{% static 'images/tra.jpg' %}" alt="" width="800" height="200" /></center></div>
-			<br/><br/>
-			<div class="flower"><center><h1>
-			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-			SMS Spam Detection Page<h1></div>
-
-	<center><font face="verdana" color="blue">{{ data }}</center></font>
-
-			<table align="center" width="30%">
-
-
-<tr><td><font size="3" color="black">SMS&nbsp;Message</td><td><textarea name="t1" rows="6" cols="80" required maxlength="4096"></textarea></td></tr>
-
-<tr><td><font size="3" color="black">Language&nbsp;Type</td><td><select name="t2">
-<option value="English">English</option>
-<option value="Hindi">Hindi</option>
-</select></td></tr>
-
-</td></tr>
-<tr><td></td><td><input type="submit" value="Submit"></td>
-</td></tr></table>
-</form>
-			</table>
-			</center><br /><div class="post">
-
-				<div class="entry">
-
-				</div>
-			</div>
-		</div>
-		<!-- end content -->
-		<!-- start sidebars -->
-
-		<!-- end sidebars -->
-		<div style="clear: both;">&nbsp;</div>
-	</div>
-	<!-- end page -->
-</div>
-</body>
-</html>
+{% extends "checker.html" %}
+{% block title %}SMS screening{% endblock %}
+{% block heading %}SMS screening{% endblock %}
+{% block intro %}Check an English or Hindi message for signs of spam.{% endblock %}
+{% block endpoint %}{% url 'SMSPredictAction' %}{% endblock %}
+{% block fields %}
+  <fieldset>
+    <legend>Message language</legend>
+    <div class="choices">
+      <label><input type="radio" name="t2" value="English" {% if language != "Hindi" %}checked{% endif %}> English</label>
+      <label><input type="radio" name="t2" value="Hindi" {% if language == "Hindi" %}checked{% endif %}> Hindi <span lang="hi">हिन्दी</span></label>
+    </div>
+  </fieldset>
+  <label for="sample">Message</label>
+  <textarea name="t1" id="sample" rows="6" placeholder="Paste or type a text message" required maxlength="4096" spellcheck="false"
+            data-english="Meet at the library tomorrow" data-hindi="कल पुस्तकालय में मिलते हैं।"></textarea>
+{% endblock %}
+{% block submit %}Check message{% endblock %}
+{% block guide %}
+  <span class="tile">{% include "icon.html" with name="sms" %}</span>
+  <h2>How it works</h2>
+  <p>Multilingual BERT encodes your text. A random forest for the selected language predicts <strong>HAM</strong> (ordinary text) or <strong>SPAM</strong>.</p>
+{% endblock %}
