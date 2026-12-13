@@ -1,84 +1,32 @@
-{% load static %}
-<html>
-<head>
-<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-<title>SMS Spam Detection</title>
-<meta name="keywords" content="" />
-<meta name="Premium Series" content="" />
-<link href="{% static 'default.css' %}" rel="stylesheet" type="text/css" media="screen" />
-<style>
-body {
-  background-image: url("{% static 'images/back.jpg' %}");
-}
-</style>
-</head>
-<body>
-<!-- start header -->
-<div id="header">
-	<div id="logo">
-		<h1><span><center><font size="5" color="white"><br/>SMS Spam Detection & URL Malicious Classification</font>
-
-</center></span></h1>
-
-	</div>
-    {% include "menu.html" %}
-
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<p class="kicker">Workspace</p>
+<h1>Welcome, {{ user.get_username }}</h1>
+<p class="lead">Choose a check. Predictions require locally configured models.</p>
+<div class="grid">
+  <a class="card action" href="{% url 'SMSPredict' %}">
+    <span class="tile">{% include "icon.html" with name="sms" %}</span>
+    <h2>SMS screening</h2><p>Check an English or Hindi message for spam.</p>
+    <span class="go">Check a message {% include "icon.html" with name="arrow" %}</span>
+  </a>
+  <a class="card action" href="{% url 'URLPredict' %}">
+    <span class="tile mint">{% include "icon.html" with name="url" %}</span>
+    <h2>URL inspection</h2><p>Classify a web address without visiting the site.</p>
+    <span class="go">Inspect a link {% include "icon.html" with name="arrow" %}</span>
+  </a>
 </div>
-<div id="wrapper">
-	<!-- start page -->
-	<div id="page">
-
-		<!-- start content -->
-		<div id="content" style="font-size: 16px">
-			<div class="flower"><img src="{% static 'images/tra.jpg' %}" alt="" width="800" height="200" /></center></div>
-			<br/><br/>
-
-
-            {% if rows %}
-                <h2>SMS dataset</h2>
-                <p>{{ rows|length }} source rows. After cleaning and grouping, {{ train_size }} training
-                   pairs and {{ test_size }} holdout pairs remain.</p>
-                <table border="1" width="100%">
-                    <thead><tr><th>Label</th><th>English</th><th>Hindi</th></tr></thead>
-                    <tbody>
-                    {% for row in rows %}
-                        <tr><td>{{ row.labels }}</td><td>{{ row.text }}</td><td>{{ row.text_hi }}</td></tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            {% elif dashboard %}
-                <h2>Offline evaluation results</h2>
-                <p>Saved reports only. This page does not train classifiers.</p>
-                <h3>SMS holdout</h3>
-                {% for report in sms_reports %}
-                    {% include "report.html" with negative="Ham" positive="Spam" %}
-                {% empty %}
-                    <p>No matching English or Hindi SMS report is available.</p>
-                {% endfor %}
-                <h3>URL classification</h3>
-                {% for report in url_reports %}
-                    {% include "report.html" with negative="Legitimate" positive="Phishing" %}
-                {% empty %}
-                    <p>No matching URL report is available.</p>
-                {% endfor %}
-            {% else %}
-                <h2>Welcome, {{ user.get_username }}</h2>
-                <p>Explore the dataset or view evaluation reports. Predictions need configured local models.</p>
-            {% endif %}
-            <br /><div class="post">
-
-				<div class="entry">
-
-				</div>
-			</div>
-		</div>
-		<!-- end content -->
-		<!-- start sidebars -->
-
-		<!-- end sidebars -->
-		<div style="clear: both;">&nbsp;</div>
-	</div>
-	<!-- end page -->
+<h2 class="section">Data and model quality</h2>
+<div class="grid">
+  <a class="card feature" href="{% url 'LoadDataset' %}">
+    {% include "icon.html" with name="dataset" %}
+    <div><h3>SMS dataset</h3><p>Explore bilingual examples and split sizes.</p></div>
+    {% include "icon.html" with name="arrow" %}
+  </a>
+  <a class="card feature" href="{% url 'TrainModels' %}">
+    {% include "icon.html" with name="report" %}
+    <div><h3>Evaluation</h3><p>Review saved metrics and confusion matrices.</p></div>
+    {% include "icon.html" with name="arrow" %}
+  </a>
 </div>
-</body>
-</html>
+{% endblock %}

@@ -1,14 +1,11 @@
-<div id="menu">
-    <ul id="main">
-        <li><a href="{% url 'LoadDataset' %}">View Dataset</a></li>
-        <li><a href="{% url 'TrainModels' %}">Evaluation Results</a></li>
-        <li><a href="{% url 'SMSPredict' %}">SMS Spam Detection</a></li>
-        <li><a href="{% url 'URLPredict' %}">URL Classification</a></li>
-        <li>
-            <form method="post" action="{% url 'Logout' %}">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        </li>
-    </ul>
-</div>
+<nav aria-label="Workspace">
+  <a href="{% url 'UserLogin' %}" {% if route == 'UserLogin' %}aria-current="page"{% endif %}>Overview</a>
+  <a href="{% url 'SMSPredict' %}" {% if route == 'SMSPredict' or route == 'SMSPredictAction' %}aria-current="page"{% endif %}>SMS</a>
+  <a href="{% url 'URLPredict' %}" {% if route == 'URLPredict' or route == 'URLPredictAction' %}aria-current="page"{% endif %}>URL</a>
+  <a href="{% url 'LoadDataset' %}" {% if route == 'LoadDataset' %}aria-current="page"{% endif %}>Dataset</a>
+  <a href="{% url 'TrainModels' %}" {% if route == 'TrainModels' %}aria-current="page"{% endif %}>Evaluation</a>
+</nav>
+<form method="post" action="{% url 'Logout' %}">
+  {% csrf_token %}
+  <button type="submit" class="secondary">Sign out</button>
+</form>

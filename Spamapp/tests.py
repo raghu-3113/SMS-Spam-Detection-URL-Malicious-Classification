@@ -191,6 +191,56 @@ class ApplicationTests(TestCase):
         client.post(reverse("Logout"), {"csrfmiddlewaretoken": token})
         self.assertEqual(client.get(reverse("SMSPredict")).status_code, 302)
 
+    def test_navigation_on_mobile_and_desktop(self):
+        self.assertContains(self.client.get("/"), "Sign in to start")
+        self.client.force_login(self.user)
+        for route in ("UserLogin", "SMSPredict", "URLPredict", "LoadDataset", "TrainModels"):
+            with self.subTest(route=route):
+                page = self.client.get(reverse(route))
+                self.assertContains(page, 'name="viewport"', count=1)
+                self.assertContains(page, 'aria-current="page"')
+                self.assertContains(page, reverse("Logout"))
+                self.assertContains(page, '<main id="main"')
+
+    def test_dataset_pages_and_label_filters(self):
+        self.client.force_login(self.user)
+        url = reverse("LoadDataset")
+        first = self.client.get(url)
+        self.assertEqual(first.context["total"], 5572)
+        self.assertEqual(len(first.context["page"]), 25)
+        for label in ("spam", "ham"):
+            response = self.client.get(url, {"label": label, "page": 2})
+            page = response.context["page"]
+            self.assertEqual(page.number, 2)
+            self.assertTrue(all(row["labels"].lower() == label for row in page))
+            self.assertContains(response, f"?label={label}&amp;page=3")
+        invalid = self.client.get(url, {"label": "<script>", "page": "oops"})
+        self.assertEqual(invalid.context["page"].number, 1)
+        self.assertEqual(invalid.context["label"], "")
+        self.assertNotContains(invalid, "<script>")
+
+    @patch("Spamapp.views.classify_sms")
+    def test_hindi_choice_result_and_privacy(self, classify):
+        self.client.force_login(self.user)
+        text = "घर पर मिलते हैं।"
+        classify.return_value = "SPAM"
+        response = self.client.post(reverse("SMSPredictAction"), {"t1": text, "t2": "Hindi"})
+        classify.assert_called_once_with(text, "Hindi")
+        self.assertContains(response, 'value="Hindi" checked')
+        self.assertContains(response, "Prediction: SPAM")
+        self.assertContains(response, 'role="status"')
+        self.assertNotContains(response, text)
+        self.assertIn("no-store", response["Cache-Control"])
+
+    def test_forms_explain_invalid_input_without_reflecting_it(self):
+        self.client.force_login(self.user)
+        for route in ("URLPredictAction", "SMSPredictAction"):
+            value = "x" * 4097
+            response = self.client.post(reverse(route), {"t1": value, "t2": "Hindi"})
+            self.assertContains(response, 'role="alert"', status_code=400)
+            self.assertContains(response, "4,096", status_code=400)
+            self.assertNotContains(response, value, status_code=400)
+
     def test_rejected_login(self):
         response = self.client.post(
             reverse("UserLoginAction"), {"t1": "reviewer", "t2": "incorrect"}

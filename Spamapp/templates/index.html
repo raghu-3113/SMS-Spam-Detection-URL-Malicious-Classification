@@ -1,71 +1,26 @@
+{% extends "base.html" %}
 {% load static %}
-<html>
-<head>
-<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-<title>SMS Spam Detection</title>
-<meta name="keywords" content="" />
-<meta name="Premium Series" content="" />
-<link href="{% static 'default.css' %}" rel="stylesheet" type="text/css" media="screen" />
-<style>
-body {
-  background-image: url("{% static 'images/back.jpg' %}");
-}
-</style>
-</head>
-<body>
-<!-- start header -->
-<div id="header">
-	<div id="logo">
-		<h1><span><center><font size="5" color="white"><br/>SMS Spam Detection & URL Malicious Classification</font>
-
-</center></span></h1>
-		
-	</div>
-	<div id="menu">
-		<ul id="main">
-			<li class="current_page_item"><a href="{% url 'index' %}"><font size="4" color="white">Home</a></li><td></td>
-			<li><a href="{% url 'UserLogin' %}"><font size="4" color="white">User Login Here</a></li><td></td>
-			<td></td>		
-     
-		</ul>
-     
-		</ul>
-		
-	</div>
-	
+{% block content %}
+<section class="intro">
+  <div>
+    <p class="kicker">SMS &amp; URL classification</p>
+    <h1>Check a message.<br>Inspect a link.</h1>
+    <p class="lead">Screen English and Hindi texts for spam and review suspicious web addresses without opening them.</p>
+    <a class="primary" href="{% url 'UserLogin' %}">
+      {% if user.is_authenticated %}Go to overview{% else %}Sign in to start{% endif %}
+      {% include "icon.html" with name="arrow" %}
+    </a>
+  </div>
+  <img src="{% static 'signal.svg' %}" width="480" height="330" alt="">
+</section>
+<div class="grid">
+  <section class="card feature">
+    <span class="tile">{% include "icon.html" with name="sms" %}</span>
+    <div><h2>SMS screening</h2><p>Choose a language to use the matching classifier with multilingual BERT.</p></div>
+  </section>
+  <section class="card feature">
+    <span class="tile mint">{% include "icon.html" with name="url" %}</span>
+    <div><h2>URL inspection</h2><p>Review a link using 85 measurements of its structure. No page content is fetched.</p></div>
+  </section>
 </div>
-<div id="wrapper">
-	<!-- start page -->
-	<div id="page">
-		
-		<!-- start content -->
-		<div id="content">
-			<div class="flower"><img src="{% static 'images/tra.jpg' %}" alt="" width="800" height="200" /></center></div>
-			<br/><br/>
-			<center><font size="3" color="black">SMS Spam Detection & URL Malicious Classification</font></center>
-		<center>
-		
-			<table align="center">
-			<tr>
-			<h3>
-			</p></h3>
-			</table>
-			</center><br /><div class="post">
-				
-				<div class="entry">
-					
-				</div>
-			</div>
-		</div>
-		<!-- end content -->
-		<!-- start sidebars -->
-		
-		<!-- end sidebars -->
-		<div style="clear: both;">&nbsp;</div>
-	</div>
-	<!-- end page -->
-</div>
-</body>
-</html>
-
-
+{% endblock %}
