@@ -15,15 +15,31 @@ This industry-guided **B.Tech project at Sai Spurthi Institute of Technology** e
 | URL | Normalized lengths and character counts for XGBoost | `Normal Link` or `Malicious Link` |
 
 > [!NOTE]
-> **Development branch.** The original coursework is preserved at [957c8ae](https://github.com/raghu-3113/SMS-Spam-Detection-URL-Malicious-Classification/tree/957c8ae239db3a98c7e3fec295ec74aca0c93d13). This follow-up adds authenticated sessions, offline evaluation, duplicate handling and automated tests. The web app runs without model files. Predictions require [trusted local artifacts](#model-setup). The [external evaluation](#recovered-model-results) found that the URL classifier flags nearly every legitimate link in the sample. Use it only for academic study.
+> **Academic scope.** The [`academic-original` tag](https://github.com/raghu-3113/SMS-Spam-Detection-URL-Malicious-Classification/tree/academic-original) preserves the original coursework. This edition adds authenticated sessions, offline evaluation, duplicate handling and automated tests. The web app starts without model files. Predictions require [trusted local artifacts](#model-setup).
+>
+> The [external evaluation](#recovered-model-results) found that the URL classifier flagged **498 of 500 legitimate links**. Use this project for study only. A prediction cannot establish whether a link is safe.
 
-[Setup](#local-setup) · [Architecture](#system-architecture) · [Prediction](#prediction-workflow) · [Datasets](#datasets-and-evaluation) · [Results](#recovered-model-results) · [Models](#model-setup) · [Testing](#verification-and-limitations) · [Team](#academic-context-and-team)
+[Screenshots](#application-screenshots) · [Setup](#local-setup) · [Architecture](#system-architecture) · [Prediction](#prediction-workflow) · [Datasets](#datasets-and-evaluation) · [Results](#recovered-model-results) · [Models](#model-setup) · [Testing](#verification-and-limitations) · [Team](#academic-context-and-team)
+
+## Application screenshots
+
+These captures show the Django application running locally with the recovered classifiers. Select an image to see it at full size.
+
+| Hindi SMS input | English SMS result |
+| --- | --- |
+| [![SMS form with Hindi selected and a library meeting message](docs/screenshots/sms.png)](docs/screenshots/sms.png) | [![English SMS form showing the HAM prediction](docs/screenshots/english.png)](docs/screenshots/english.png) |
+| The user selects Hindi and enters “कल पुस्तकालय में मिलते हैं।” | The model returned `HAM` for “Meet at the library tomorrow”. |
+| **URL result** | **Evaluation dashboard** |
+| [![URL form showing the Malicious Link prediction](docs/screenshots/url.png)](docs/screenshots/url.png) | [![Dashboard showing 45.8% URL accuracy, the confusion matrix and an unavailable SMS report](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) |
+| The model flagged a reserved test address as `Malicious Link` without visiting it. | The dashboard shows the 1,000-example URL benchmark separately from the unavailable SMS holdout report. |
 
 ## Local setup
 
-Use the root of a checkout containing this development version. The [GitHub repository](https://github.com/raghu-3113/SMS-Spam-Detection-URL-Malicious-Classification) contains the academic baseline. These commands use a POSIX shell and the Python 3.12 environment tested for the web interface, feature checks and test suite.
+Use Git, a POSIX shell and Python 3.12. This environment supports the web interface, feature checks and test suite. See [Model setup](#model-setup) for the separate environment used with the recovered classifiers.
 
 ```sh
+git clone https://github.com/raghu-3113/SMS-Spam-Detection-URL-Malicious-Classification.git
+cd SMS-Spam-Detection-URL-Malicious-Classification
 python3.12 -m venv ../sms-url-venv
 . ../sms-url-venv/bin/activate
 python -m pip install Django==5.2.20 numpy==2.3.5 scipy==1.17.0 scikit-learn==1.8.0
@@ -117,7 +133,7 @@ Both paths use Sentence Transformers to encode text into finite numeric vectors.
 
 Python's `urlsplit` separates the URL components. The [feature function](Spamapp/features.py) measures five strings — the full URL, network location, path, query and fragment. For each, it computes length and 16 character counts. This gives **5 × 17 = 85 features** in the original order. It then applies L2 normalization. The scheme contributes through the full URL.
 
-For example, `https://example.invalid/a?x=1#top` has 33 characters, three slashes and one dot. The classifier sees only structural measurements. It cannot inspect redirects or page content. A `Normal Link` result is no guarantee of safety.
+The [URL screenshot](docs/screenshots/url.png) uses `https://example.invalid/a?x=1#top`. This string has 33 characters, three slashes and one dot. The classifier sees only structural measurements. It cannot inspect redirects or page content. A `Normal Link` result is no guarantee of safety.
 
 ## Datasets and evaluation
 
@@ -221,6 +237,7 @@ The legacy environment uses Python 3.7 and Django 2.1.7. Both are out of support
 ```text
 .
 ├── Dataset/                     Original academic inputs
+├── docs/screenshots/            Captures from the running application
 ├── evaluation/                  Derived URL benchmark
 ├── Spam/                        Django settings, routing and WSGI
 ├── Spamapp/
