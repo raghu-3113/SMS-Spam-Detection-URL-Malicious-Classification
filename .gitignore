@@ -1,0 +1,12 @@
+# Local credentials, sessions and model outputs
+.env
+.env.*
+db.sqlite3*
+model/
+*.pckl
+*.npy
+*-report.json
+xgb.txt
+.venv/
+__pycache__/
+*.py[cod]

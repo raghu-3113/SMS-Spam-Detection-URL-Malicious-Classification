@@ -12,21 +12,47 @@ https://docs.djangoproject.com/en/2.1/ref/settings/
 
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/2.1/howto/deployment/checklist/
+# Supply a unique value per installation. Never commit deployment secrets.
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'uyfwf#p_@ct=(3gqv^29_+r2)i=o*vz3dg(8ldu8_f(%lub$vr'
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
+if len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5:
+    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY to a long random value.")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+LOGIN_URL = "UserLogin"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+SECURE_SSL_REDIRECT = os.environ.get("DJANGO_HTTPS") == "1"
+SESSION_COOKIE_SECURE = SECURE_SSL_REDIRECT
+CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT
+# Keep HSTS opt-in so that local HTTP development stays usable.
+SECURE_HSTS_SECONDS = 0
+if SECURE_SSL_REDIRECT:
+    try:
+        SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "0"))
+        if SECURE_HSTS_SECONDS < 0:
+            raise ValueError
+    except ValueError as exc:
+        raise ImproperlyConfigured("DJANGO_HSTS_SECONDS must be a nonnegative integer.") from exc
 
-ALLOWED_HOSTS = []
-
+# The local app makes no assumptions about other hosts or subdomains.
+SECURE_HSTS_INCLUDE_SUBDOMAINS = (
+    SECURE_HSTS_SECONDS > 0 and os.environ.get("DJANGO_HSTS_SUBDOMAINS") == "1"
+)
+SECURE_HSTS_PRELOAD = (
+    SECURE_HSTS_INCLUDE_SUBDOMAINS and SECURE_HSTS_SECONDS >= 31536000
+    and os.environ.get("DJANGO_HSTS_PRELOAD") == "1"
+)
 
 # Application definition
 
